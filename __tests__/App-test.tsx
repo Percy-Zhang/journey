@@ -1,14 +1,29 @@
-/**
- * @format
- */
+import { decrypt, encrypt, isJournal, readAsyncStorage, writeAsyncStorage } from "../src/helpers";
 
-import 'react-native';
-import React from 'react';
-import App from '../App';
+jest.mock("@react-native-async-storage/async-storage", () => {
+  const values = new Map<string, string>();
+  return {
+    getItem: async (key: string) => values.get(key) ?? null,
+    setItem: async (key: string, value: string) => {
+      values.set(key, value);
+    },
+  };
+});
 
-// Note: test renderer must be required after react-native.
-import renderer from 'react-test-renderer';
+it("keeps the existing backup format", () => {
+  const journal = JSON.stringify({
+    2022: { 9: { 30: { title: "Journey", body: "Hello", important: true } } },
+  });
+  const backup = encrypt(journal);
+  expect(decrypt(backup)).toBe(journal);
+  expect(isJournal(decrypt(backup))).toBe(true);
+  expect(encrypt("Journey")).toBe("Gpqwegs");
+});
 
-it('renders correctly', () => {
-  renderer.create(<App />);
+it("keeps the existing journal and PIN storage format", async () => {
+  await writeAsyncStorage("pin", "123456");
+  expect(await readAsyncStorage("pin")).toBe("123456");
+  const journal = JSON.stringify({ 2022: { 9: { 30: { body: "a".repeat(500001) } } } });
+  await writeAsyncStorage("journal", journal);
+  expect(await readAsyncStorage("journal")).toBe(journal);
 });
