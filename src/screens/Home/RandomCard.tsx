@@ -31,7 +31,7 @@ const styles = StyleSheet.create({
   },
 });
 
-export default function RandomCard(journal: Journal) {
+export default function RandomCard({ journal }: { journal: Journal }) {
   const navigation = useNavigation<YearScreenNavigationProps>();
   const [date, setDate] = useState(getRandomDate(journal));
   const { year, month, day } = date;
@@ -43,15 +43,19 @@ export default function RandomCard(journal: Journal) {
   );
 
   const shortMonth = months[parseInt(month, 10) - 1].slice(0, 3);
-  const randomDate = new Date(`${day}-${shortMonth}-${year}`);
+  const randomDate = new Date(Number(year), Number(month) - 1, Number(day));
   const { title, body, important } = getSavedEntry(journal, randomDate);
 
   const importantColor = important ? { backgroundColor: theme.primaryDark } : {};
   const dayOfWeek = getDayOfDate(randomDate).slice(0, 3);
 
   const onPress = () => {
-    const todayDate = new Date().getDate().toString();
-    if (day === todayDate) navigation.navigate("NewDay");
+    const today = new Date();
+    const sameDate =
+      day === today.getDate().toString() &&
+      month === (today.getMonth() + 1).toString() &&
+      year === today.getFullYear().toString();
+    if (sameDate) navigation.navigate("NewDay");
     else navigation.navigate("Day", { day, month, year });
   };
 

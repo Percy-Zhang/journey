@@ -25,7 +25,7 @@ const styles = StyleSheet.create({
   },
 });
 
-export default function YearCard(year: string, journal: Journal) {
+export default function YearCard({ year, journal }: { year: string; journal: Journal }) {
   const navigation = useNavigation<YearScreenNavigationProps>();
 
   const onPress = () => {
@@ -38,7 +38,6 @@ export default function YearCard(year: string, journal: Journal) {
       num += Object.keys(journal[year][month]).length;
     }
     return num.toString();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [journal[year]]);
 
   const numImportant = useMemo((): string => {
@@ -49,7 +48,6 @@ export default function YearCard(year: string, journal: Journal) {
       }
     }
     return num.toString();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [journal[year]]);
 
   const plural = numEntries !== "1";

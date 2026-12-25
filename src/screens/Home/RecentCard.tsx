@@ -31,7 +31,7 @@ const styles = StyleSheet.create({
   },
 });
 
-export default function RecentCard(journal: Journal) {
+export default function RecentCard({ journal }: { journal: Journal }) {
   const navigation = useNavigation<YearScreenNavigationProps>();
   const year = getLastKey(journal);
   const month = getLastKey(journal[year]);
@@ -39,12 +39,16 @@ export default function RecentCard(journal: Journal) {
   const { title, body, important } = journal[year][month][day];
 
   const shortMonth = months[parseInt(month, 10) - 1].slice(0, 3);
-  const dayOfWeek = getDayOfDate(new Date(`${day}-${shortMonth}-${year}`)).slice(0, 3);
+  const dayOfWeek = getDayOfDate(new Date(Number(year), Number(month) - 1, Number(day))).slice(0, 3);
   const importantColor = important ? { backgroundColor: theme.primaryDark } : {};
 
   const onPress = () => {
-    const date = new Date().getDate().toString();
-    if (day === date) navigation.navigate("NewDay");
+    const today = new Date();
+    const sameDate =
+      day === today.getDate().toString() &&
+      month === (today.getMonth() + 1).toString() &&
+      year === today.getFullYear().toString();
+    if (sameDate) navigation.navigate("NewDay");
     else navigation.navigate("Day", { day, month, year });
   };
 

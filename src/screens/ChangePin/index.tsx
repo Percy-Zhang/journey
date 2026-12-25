@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import {
-  StatusBar,
   StyleSheet,
   View,
   Text,
@@ -10,17 +9,13 @@ import {
 } from "react-native";
 
 import { theme } from "../../components/MyContext";
-import Header from "../../components/Header";
+import HeaderScreen from "../../components/HeaderScreen";
 import Input from "./Input";
 import { readAsyncStorage, writeAsyncStorage } from "../../helpers";
 import { useNavigation } from "@react-navigation/native";
 import { ChangePinScreenNavigationProps } from "../../types/NativeStackParamsList";
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: theme.primaryDark,
-  },
   body: {
     padding: 20,
   },
@@ -60,9 +55,7 @@ export default function ChangePin() {
   };
 
   return (
-    <View style={styles.container}>
-      <StatusBar backgroundColor={theme.primaryDark} barStyle={"dark-content"} animated />
-      <Header title={`Settings`} color={theme.primaryDark} />
+    <HeaderScreen color={theme.primaryDark}>
       <View style={styles.body}>
         <Text style={styles.warning}>There is NO way to reset your password if you forget it</Text>
         <Input title={"Old Pin"} value={oldPin} setValue={setOldPin} />
@@ -71,7 +64,7 @@ export default function ChangePin() {
         <SubmitButton style={styles.submit} onPress={handleSubmit} />
         <Text style={styles.error}>{error}</Text>
       </View>
-    </View>
+    </HeaderScreen>
   );
 }
 

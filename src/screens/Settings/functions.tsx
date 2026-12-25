@@ -1,25 +1,40 @@
 import { Dispatch, SetStateAction } from "react";
 import { Alert } from "react-native";
 
-import RNFS from "react-native-fs";
-import RNDP from "react-native-document-picker";
+import * as RNFS from "@dr.pogodin/react-native-fs";
+import {
+  errorCodes,
+  isErrorWithCode,
+  keepLocalCopy,
+  pick,
+  saveDocuments,
+  types,
+} from "@react-native-documents/picker";
 
 import { SettingsScreenNavigationProps } from "../../types/NativeStackParamsList";
 
 import { encrypt, decrypt, isJournal, writeAsyncStorage } from "../../helpers";
 
-export function exportJournal(journal: Journal) {
-  const journalString = JSON.stringify(journal);
-  const journalEncrypted = encrypt(journalString);
-  const currentTime = new Date().getTime().toString();
-  const path = RNFS.DownloadDirectoryPath + `/journal_backup_${currentTime}.txt`;
-  RNFS.writeFile(path, journalEncrypted, "utf8")
-    .then(() => {
-      Alert.alert("Success", `journal_backup_${currentTime}.txt saved in Downloads folder.`);
-    })
-    .catch(() => {
-      Alert.alert("Error", "Please try again.");
+export async function exportJournal(journal: Journal) {
+  const fileName = `journal_backup_${Date.now()}.txt`;
+  const path = `${RNFS.CachesDirectoryPath}/${fileName}`;
+  try {
+    await RNFS.writeFile(path, encrypt(JSON.stringify(journal)), "utf8");
+    const [result] = await saveDocuments({
+      sourceUris: [encodeURI(`file://${path}`)],
+      fileName,
+      mimeType: "text/plain",
+      copy: true,
     });
+    if (result.error) throw new Error(result.error);
+    Alert.alert("Success", "Journal backup saved.");
+  } catch (e) {
+    if (!isErrorWithCode(e) || e.code !== errorCodes.OPERATION_CANCELED) {
+      Alert.alert("Export failed", String(e));
+    }
+  } finally {
+    await RNFS.unlink(path).catch(() => {});
+  }
 }
 
 export async function importJournal(
@@ -28,10 +43,24 @@ export async function importJournal(
 ) {
   let decryptedContent = "";
   try {
-    const { uri } = await RNDP.pickSingle({ type: RNDP.types.plainText });
-    decryptedContent = decrypt(await RNFS.readFile(uri));
+    const [file] = await pick({ type: [types.plainText] });
+    const [copy] = await keepLocalCopy({
+      destination: "cachesDirectory",
+      files: [{ uri: file.uri, fileName: `journal_import_${Date.now()}.txt` }],
+    });
+    if (copy.status === "error") throw new Error(copy.copyError);
+
+    const path = decodeURIComponent(copy.localUri.replace(/^file:\/\//, ""));
+    try {
+      decryptedContent = decrypt(await RNFS.readFile(path, "utf8"));
+    } finally {
+      await RNFS.unlink(path).catch(() => {});
+    }
   } catch (e) {
-    return console.log(e, "[e314]");
+    if (!isErrorWithCode(e) || e.code !== errorCodes.OPERATION_CANCELED) {
+      Alert.alert("Import failed", String(e));
+    }
+    return;
   }
 
   const validJournal: boolean = isJournal(decryptedContent);

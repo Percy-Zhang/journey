@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { StyleSheet, View, Text, StatusBar } from "react-native";
+import { StyleSheet, Text } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { useNavigation } from "@react-navigation/native";
 
 import { theme } from "../../components/MyContext";
@@ -70,18 +71,16 @@ export default function Pin() {
         setPin(emptyPin);
       }
     }, 0);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pinString]);
 
   return pinRetrieved ? (
-    <View style={styles.container}>
-      <StatusBar backgroundColor={theme.primaryLight} barStyle="dark-content" />
+    <SafeAreaView style={styles.container}>
       <Text style={styles.h1}>Journey</Text>
       {correctPin == null && <Text style={styles.h2}>Create new PIN</Text>}
       <Keypad pin={pin} setPin={setPin} styles={styles.keypad} />
       <Text style={styles.version}>v1.0.1</Text>
-    </View>
+    </SafeAreaView>
   ) : (
-    <View style={styles.container} />
+    <SafeAreaView style={styles.container} />
   );
 }

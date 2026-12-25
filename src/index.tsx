@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { NavigationContainer } from "@react-navigation/native";
+import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import MyContext from "./components/MyContext";
 import App from "./router";
@@ -21,9 +22,11 @@ export default function () {
 
   return (
     <MyContext.Provider value={initialValue}>
-      <NavigationContainer>
-        <App />
-      </NavigationContainer>
+      <SafeAreaProvider>
+        <NavigationContainer>
+          <App />
+        </NavigationContainer>
+      </SafeAreaProvider>
     </MyContext.Provider>
   );
 }

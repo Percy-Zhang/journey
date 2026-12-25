@@ -27,7 +27,14 @@ const styles = StyleSheet.create({
   },
 });
 
-export default function DayCard(day: string, month: string, year: string, journal: Journal) {
+interface DayCardProps {
+  day: string;
+  month: string;
+  year: string;
+  journal: Journal;
+}
+
+export default function DayCard({ day, month, year, journal }: DayCardProps) {
   const navigation = useNavigation<DayScreenNavigationProps>();
 
   const onPress = () => {
@@ -41,7 +48,7 @@ export default function DayCard(day: string, month: string, year: string, journa
 
   const { title, body, important } = journal[year][month][day];
   const shortMonth = months[parseInt(month, 10) - 1].slice(0, 3);
-  const dayOfWeek = getDayOfDate(new Date(`${day}-${shortMonth}-${year}`)).slice(0, 3);
+  const dayOfWeek = getDayOfDate(new Date(Number(year), Number(month) - 1, Number(day))).slice(0, 3);
   const importantColor = important ? { backgroundColor: theme.primaryDark } : {};
 
   return (

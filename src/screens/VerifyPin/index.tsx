@@ -1,19 +1,15 @@
 import React, { useState, useEffect } from "react";
-import { StyleSheet, View, StatusBar, Alert } from "react-native";
+import { StyleSheet, Alert } from "react-native";
 import { useRoute } from "@react-navigation/native";
 
 import { VerifyPinScreenRouteProps } from "../../types/NativeStackParamsList";
 
 import { theme } from "../../components/MyContext";
 import Keypad from "../../components/Keypad";
-import Header from "../../components/Header";
+import HeaderScreen from "../../components/HeaderScreen";
 import { readAsyncStorage } from "../../helpers";
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: theme.primaryLight,
-  },
   keypad: {
     paddingTop: "50%",
     alignSelf: "center",
@@ -53,16 +49,13 @@ export default function VerifyPin() {
         setPin(emptyPin);
       }
     }, 0);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pinString]);
 
   return pinRetrieved ? (
-    <View style={styles.container}>
-      <StatusBar backgroundColor={theme.primaryLight} barStyle="dark-content" animated />
-      <Header title={`Verify PIN`} color={theme.primaryLight} />
+    <HeaderScreen color={theme.primaryLight}>
       <Keypad pin={pin} setPin={setPin} styles={styles.keypad} />
-    </View>
+    </HeaderScreen>
   ) : (
-    <View style={styles.container} />
+    <HeaderScreen color={theme.primaryLight} />
   );
 }
