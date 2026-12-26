@@ -6,15 +6,14 @@ import {
 } from "@react-navigation/native-stack";
 
 import { theme, months } from "./components/MyContext";
-import { headerButtonStyle, supportsGlass } from "./components/glass";
-import { rightAction } from "./components/HeaderScreen";
+import { supportsGlass } from "./components/glass";
+import { backAction, rightAction } from "./components/HeaderScreen";
 import { NativeStackParamsList } from "./types/NativeStackParamsList";
 
 import Pin from "./screens/Pin";
 import Home from "./screens/Home";
 import Year from "./screens/Year";
 import Month from "./screens/Month";
-import Day from "./screens/Day";
 import NewDay from "./screens/NewDay";
 import Settings from "./screens/Settings";
 import ChangePin from "./screens/ChangePin";
@@ -42,19 +41,7 @@ function screenOptions({
   route: { name: string };
 }): NativeStackNavigationOptions {
   if (!supportsGlass || route.name === "Home" || route.name === "Pin") return header;
-  return {
-    ...header,
-    headerBackVisible: false,
-    unstable_headerLeftItems: () => [
-      {
-        ...headerButtonStyle,
-        type: "button",
-        label: "Back",
-        icon: { type: "sfSymbol", name: "chevron.backward" },
-        onPress: navigation.goBack,
-      },
-    ],
-  };
+  return { ...header, ...backAction(navigation.goBack) };
 }
 
 export default function App() {
@@ -83,7 +70,7 @@ export default function App() {
             title: `${months[Number(params.month) - 1]} ${params.year}`,
           })}
         />
-        <Stack.Screen name="Day" component={Day} />
+        <Stack.Screen name="Day" component={NewDay} />
         <Stack.Screen name="NewDay" component={NewDay} />
       </Stack.Group>
       <Stack.Screen name="Settings" component={Settings} />

@@ -1,12 +1,14 @@
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RouteProp } from "@react-navigation/native";
 
+export type EntryDate = { year: string; month: string; day: string };
+
 export type NativeStackParamsList = {
   Pin: undefined;
   Home: undefined;
   Year: { year: string };
   Month: { year: string; month: string };
-  Day: { year: string; month: string; day: string };
+  Day: EntryDate;
   NewDay: undefined;
   Settings: undefined;
   ChangePin: undefined;
@@ -20,7 +22,7 @@ export type MonthScreenNavigationProps = NativeStackNavigationProp<NativeStackPa
 export type DayScreenNavigationProps = NativeStackNavigationProp<NativeStackParamsList, "Day">;
 export type NewDayScreenNavigationProps = NativeStackNavigationProp<
   NativeStackParamsList,
-  "NewDay"
+  "Day" | "NewDay"
 >;
 export type SettingsScreenNavigationProps = NativeStackNavigationProp<
   NativeStackParamsList,

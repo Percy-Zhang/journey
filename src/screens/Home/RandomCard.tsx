@@ -4,7 +4,7 @@ import { useFocusEffect, useNavigation } from "@react-navigation/native";
 
 import { months, theme } from "../../components/MyContext";
 import { YearScreenNavigationProps } from "../../types/NativeStackParamsList";
-import { getDayOfDate, getSavedEntry } from "../../helpers";
+import { entryOn, shortWeekday } from "../../helpers";
 
 const styles = StyleSheet.create({
   dayContainer: {
@@ -33,7 +33,7 @@ const styles = StyleSheet.create({
 
 export default function RandomCard({ journal }: { journal: Journal }) {
   const navigation = useNavigation<YearScreenNavigationProps>();
-  const [date, setDate] = useState(getRandomDate(journal));
+  const [date, setDate] = useState(() => getRandomDate(journal));
   const { year, month, day } = date;
 
   useFocusEffect(
@@ -43,21 +43,14 @@ export default function RandomCard({ journal }: { journal: Journal }) {
   );
 
   const shortMonth = months[parseInt(month, 10) - 1].slice(0, 3);
-  const randomDate = new Date(Number(year), Number(month) - 1, Number(day));
-  const { title, body, important } = getSavedEntry(journal, randomDate);
+  const entry = entryOn(journal, date);
+  if (!entry) return null;
+  const { title, body, important } = entry;
 
   const importantColor = important ? { backgroundColor: theme.primaryDark } : {};
-  const dayOfWeek = getDayOfDate(randomDate).slice(0, 3);
+  const dayOfWeek = shortWeekday(date);
 
-  const onPress = () => {
-    const today = new Date();
-    const sameDate =
-      day === today.getDate().toString() &&
-      month === (today.getMonth() + 1).toString() &&
-      year === today.getFullYear().toString();
-    if (sameDate) navigation.navigate("NewDay");
-    else navigation.navigate("Day", { day, month, year });
-  };
+  const onPress = () => navigation.navigate("Day", { day, month, year });
 
   return (
     <TouchableOpacity onPress={onPress} style={[styles.dayContainer, importantColor]}>
@@ -65,7 +58,7 @@ export default function RandomCard({ journal }: { journal: Journal }) {
       <Text style={styles.dayText}>
         {shortMonth} {day} {dayOfWeek} {important && `\u2605`}
       </Text>
-      <Text style={styles.title}>{title}</Text>
+      <Text style={styles.title}>{title || "Untitled draft"}</Text>
       <Text numberOfLines={3}>{body}</Text>
     </TouchableOpacity>
   );

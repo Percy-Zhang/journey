@@ -5,6 +5,21 @@ import type { NativeStackNavigationOptions } from "@react-navigation/native-stac
 import { theme } from "./MyContext";
 import { headerButtonStyle } from "./glass";
 
+export function backAction(onPress: () => void): NativeStackNavigationOptions {
+  return {
+    headerBackVisible: false,
+    unstable_headerLeftItems: () => [
+      {
+        ...headerButtonStyle,
+        type: "button",
+        label: "Back",
+        icon: { type: "sfSymbol", name: "chevron.backward" },
+        onPress,
+      },
+    ],
+  };
+}
+
 export function rightAction(
   label: string,
   symbol: "gearshape" | "star" | "star.fill",

@@ -22,7 +22,7 @@ export default function Year() {
   return (
     <HeaderScreen>
       <ScrollView contentInsetAdjustmentBehavior="automatic">
-        {Object.keys(journal[year]).map(month => (
+        {Object.keys(journal[year] ?? {}).map(month => (
           <MonthCard key={month} month={month} year={year} journal={journal} />
         ))}
         <View style={styles.footer} />

@@ -1,3 +1,4 @@
+import type { EntryDate } from "./types/NativeStackParamsList";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { days } from "./components/MyContext";
 
@@ -82,17 +83,25 @@ export function getDayOfDate(date: Date) {
   return days[date.getDay()];
 }
 
-export function getSavedEntry(journal: Journal, entryDate: Date) {
-  const year = entryDate.getFullYear();
-  const month = entryDate.getMonth() + 1;
-  const date = entryDate.getDate();
+export function toEntryDate(date: Date): EntryDate {
+  return {
+    year: String(date.getFullYear()),
+    month: String(date.getMonth() + 1),
+    day: String(date.getDate()),
+  };
+}
 
-  const emptyTemplate = { title: "", body: "", important: false };
+export function toLocalDate({ year, month, day }: EntryDate) {
+  const date = new Date();
+  date.setHours(12, 0, 0, 0);
+  date.setFullYear(Number(year), Number(month) - 1, Number(day));
+  return date;
+}
 
-  try {
-    const entry = journal[year][month][date] ?? emptyTemplate;
-    return entry;
-  } catch (e) {
-    return emptyTemplate;
-  }
+export function entryOn(journal: Journal, { year, month, day }: EntryDate): Entry | undefined {
+  return journal[year]?.[month]?.[day];
+}
+
+export function shortWeekday(date: EntryDate) {
+  return getDayOfDate(toLocalDate(date)).slice(0, 3);
 }
