@@ -229,7 +229,12 @@ export default function NewDay() {
         <View style={styles.footer} />
       </ScrollView>
       {pickerOpen && (
-        <EntryDatePicker date={date} onClose={() => setPickerOpen(false)} onSelect={chooseDate} />
+        <EntryDatePicker
+          date={date}
+          moving={viewing}
+          onClose={() => setPickerOpen(false)}
+          onSelect={chooseDate}
+        />
       )}
     </HeaderScreen>
   );
